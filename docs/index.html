@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Core Solutions Chat — Modern Custom Chat for FiveM</title>
+    <meta name="description" content="A modern, compact, 0.00ms idle custom chat resource for FiveM supporting ESX, QBCore, Qbox, and Standalone." />
+    <style>
+        :root {
+            --accent: #5B8DEF;
+            --accent-rgb: 91, 141, 239;
+            --bg: #080B10;
+            --surface: rgba(15, 19, 27, 0.85);
+            --surface-2: rgba(21, 26, 36, 0.9);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --text: #F1F5F9;
+            --text-muted: #94A3B8;
+            --text-dim: #64748B;
+            --font: 'Segoe UI Variable Text', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --mono: 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font);
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(var(--accent-rgb), 0.16) 0%, rgba(8, 11, 16, 0) 56%),
+                var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .container {
+            width: 100%;
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Nav */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(8, 11, 16, 0.78);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 62px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: -0.01em;
+        }
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .nav-links a:hover { color: var(--text); }
+
+        /* Hero */
+        .hero {
+            padding: 68px 0 54px;
+            text-align: center;
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--accent);
+            background: rgba(var(--accent-rgb), 0.12);
+            border: 1px solid rgba(var(--accent-rgb), 0.28);
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: clamp(34px, 5vw, 52px);
+            line-height: 1.12;
+            letter-spacing: -0.028em;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+        .lead {
+            max-width: 640px;
+            margin: 0 auto 28px;
+            color: var(--text-muted);
+            font-size: 17px;
+        }
+        .cta-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 140ms ease, filter 140ms ease, background 140ms ease;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+        .btn-secondary {
+            background: var(--surface-2);
+            border-color: var(--border-strong);
+            color: var(--text);
+        }
+
+        .accent-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-size: 12.5px;
+            color: var(--text-dim);
+            margin-bottom: 36px;
+        }
+        .swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 120ms ease;
+        }
+        .swatch:hover { transform: scale(1.15); }
+        .swatch.active { border-color: #fff; }
+
+        .hero-media {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-strong);
+            background: #0b0e14;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+            max-width: 880px;
+            margin: 0 auto;
+        }
+        .hero-media img { display: block; width: 100%; height: auto; }
+
+        /* Sections */
+        section { padding: 54px 0; }
+        .section-title {
+            font-size: 26px;
+            font-weight: 750;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+        .section-sub {
+            color: var(--text-muted);
+            margin-bottom: 28px;
+            font-size: 15px;
+        }
+
+        /* Features grid */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 18px 20px;
+        }
+        .card h3 {
+            font-size: 15px;
+            font-weight: 650;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card p {
+            color: var(--text-muted);
+            font-size: 13.8px;
+        }
+        .dot-accent {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            flex-shrink: 0;
+        }
+
+        /* Gallery */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        .gallery-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            overflow: hidden;
+        }
+        .gallery-item.full { grid-column: 1 / -1; }
+        .gallery-item img {
+            width: 100%;
+            display: block;
+        }
+        .gallery-cap {
+            padding: 10px 14px;
+            font-size: 13px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+        }
+
+        /* Code block */
+        .code-card {
+            position: relative;
+            background: #0c1017;
+            border: 1px solid var(--border-strong);
+            border-radius: 11px;
+            padding: 18px 20px;
+            font-family: var(--mono);
+            font-size: 13.2px;
+            color: #E2E8F0;
+            overflow-x: auto;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: var(--font);
+            font-weight: 600;
+            background: var(--surface-2);
+            border: 1px solid var(--border-strong);
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .copy-btn:hover { color: #fff; }
+
+        /* Badges row */
+        .frameworks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .fw-badge {
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 28px 0 40px;
+            margin-top: 32px;
+            color: var(--text-dim);
+            font-size: 13.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        footer a:hover { color: var(--text); }
+
+        @media (max-width: 720px) {
+            .gallery { grid-template-columns: 1fr; }
+            .nav-links a:not(.keep) { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container nav">
+            <a href="#" class="brand">
+                <span class="brand-dot"></span>
+                <span>Core Solutions Chat</span>
+            </a>
+            <nav class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#screenshots">Screenshots</a>
+                <a href="#install">Install</a>
+                <a href="https://github.com/EpicZay/Core-Chat" class="keep" target="_blank" rel="noopener">GitHub →</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="pill">v1.0.0 • Free FiveM Release • 0.00ms Idle</div>
+            <h1>A cleaner, faster chat<br />for your FiveM server.</h1>
+            <p class="lead">
+                Compact dark translucent UI, smart command &amp; @mention autocomplete, live player settings, and native support for <strong>ESX</strong>, <strong>QBCore</strong>, <strong>Qbox</strong>, and <strong>Standalone</strong>.
+            </p>
+            <div class="cta-row">
+                <a class="btn btn-primary" href="https://github.com/EpicZay/Core-Chat/archive/refs/heads/main.zip">Download ZIP</a>
+                <a class="btn btn-secondary" href="https://github.com/EpicZay/Core-Chat" target="_blank" rel="noopener">View on GitHub</a>
+            </div>
+            <div class="accent-bar" aria-label="Preview accent color">
+                <span>Try accent:</span>
+                <button class="swatch active" style="background:#5B8DEF" data-hex="#5B8DEF" data-rgb="91, 141, 239" title="Slate Blue"></button>
+                <button class="swatch" style="background:#34C78A" data-hex="#34C78A" data-rgb="52, 199, 138" title="Emerald"></button>
+                <button class="swatch" style="background:#2FB8C6" data-hex="#2FB8C6" data-rgb="47, 184, 198" title="Teal"></button>
+                <button class="swatch" style="background:#E6A23C" data-hex="#E6A23C" data-rgb="230, 162, 60" title="Amber"></button>
+                <button class="swatch" style="background:#8E74F7" data-hex="#8E74F7" data-rgb="142, 116, 247" title="Violet"></button>
+            </div>
+            <div class="hero-media">
+                <img src="demo.gif" alt="Core Solutions Chat live demo GIF" />
+            </div>
+        </section>
+
+        <section id="features">
+            <h2 class="section-title">Built for RP servers and performance</h2>
+            <p class="section-sub">Vanilla HTML, CSS, JavaScript, and Lua 5.4 — zero build step, drop-in compatible with the default <code>chat</code> resource.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <h3><span class="dot-accent"></span>0.00ms Idle Overhead</h3>
+                    <p>No tick loops, no <code>setInterval</code> polling, and event-driven 3D <code>/me</code> &amp; <code>/do</code> text that stops immediately when empty.</p>
+                </div>
+                <div class="card">
+                    <h3><span class="dot-accent"></span>Smart Autocomplete</h3>
+                    <p>Live <code>/</code> command discovery with argument hints, category badges, aliases, plus <code>@id</code> &amp; <code>@name</code> player mentions.</p>
+                </div>
+                <div class="card">
+                    <h3><span class="dot-accent"></span>Multi-Channel &amp; RP</h3>
+                    <p>All, Local proximity (routing-bucket aware), OOC, LOOC, RP (<code>/me</code>, <code>/do</code>), private messages (<code>/pm</code>, <code>/r</code>), and Staff chat.</p>
+                </div>
+                <div class="card">
+                    <h3><span class="dot-accent"></span>Live Personal Settings</h3>
+                    <p>Players customize corner position, accent color, opacity, font size, fade duration, compact mode, badges, and chime volume — saved in KVP.</p>
+                </div>
+                <div class="card">
+                    <h3><span class="dot-accent"></span>Flexible Mouse Mode</h3>
+                    <p>Unlock mouse automatically on open or run keyboard-only mode with an instant <code>F2</code> / header cursor toggle.</p>
+                </div>
+                <div class="card">
+                    <h3><span class="dot-accent"></span>Secure by Default</h3>
+                    <p>Server-side anti-spam, duplicate checks, auto-mute, control-char stripping, optional word/URL filters, and zero <code>innerHTML</code>.</p>
+                </div>
+            </div>
+            <div class="frameworks">
+                <span class="fw-badge">Standalone</span>
+                <span class="fw-badge">ESX (es_extended)</span>
+                <span class="fw-badge">QBCore (qb-core)</span>
+                <span class="fw-badge">Qbox (qbx_core)</span>
+                <span class="fw-badge">5 Locales: EN · DE · FR · ES · NL</span>
+            </div>
+        </section>
+
+        <section id="screenshots">
+            <h2 class="section-title">Screenshots</h2>
+            <p class="section-sub">Clean dark slate surfaces that fit right into modern FiveM HUDs.</p>
+            <div class="gallery">
+                <div class="gallery-item">
+                    <img src="01-overview.png" alt="Chat Overview" />
+                    <div class="gallery-cap">Compact top-left feed with role badges, job labels, IDs &amp; mentions</div>
+                </div>
+                <div class="gallery-item">
+                    <img src="04-settings.png" alt="Chat Settings Appearance Tab" />
+                    <div class="gallery-cap">Side-by-side Settings drawer with live preview &amp; custom hex picker</div>
+                </div>
+                <div class="gallery-item">
+                    <img src="02-autocomplete.png" alt="Command Autocomplete" />
+                    <div class="gallery-cap">Command autocomplete with parameter chips &amp; category tags</div>
+                </div>
+                <div class="gallery-item">
+                    <img src="03-emoji-picker.png" alt="Emoji Picker" />
+                    <div class="gallery-cap">Searchable Unicode emoji picker with RP &amp; City category</div>
+                </div>
+                <div class="gallery-item full">
+                    <img src="05-theme-showcase.png" alt="Emerald Theme and Display Settings" />
+                    <div class="gallery-cap">Emerald accent preset with Display toggles and fade timer controls</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="install">
+            <h2 class="section-title">Quick Installation</h2>
+            <p class="section-sub">Drop into <code>resources/cs-chat</code>, disable default <code>chat</code>, and add one line to <code>server.cfg</code>.</p>
+            <div class="code-card">
+                <button class="copy-btn" id="copy-btn">Copy</button>
+                <pre id="install-code"># Disable the default FiveM chat resource
+# ensure chat
+
+# Start Core Solutions Chat
+ensure cs-chat
+
+# Optional ACE permissions
+add_ace group.admin cschat.admin allow
+add_ace group.mod cschat.mod allow</pre>
+            </div>
+        </section>
+
+        <footer>
+            <span>© 2026 <strong>Core Solutions</strong> · Released under the MIT License</span>
+            <span>
+                <a href="https://github.com/EpicZay/Core-Chat" target="_blank" rel="noopener">GitHub</a> ·
+                <a href="https://github.com/EpicZay/Core-Chat/issues" target="_blank" rel="noopener">Report Issue</a>
+            </span>
+        </footer>
+    </main>
+
+    <script>
+        document.querySelectorAll('.swatch').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.swatch').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.documentElement.style.setProperty('--accent', btn.dataset.hex);
+                document.documentElement.style.setProperty('--accent-rgb', btn.dataset.rgb);
+            });
+        });
+
+        document.getElementById('copy-btn').addEventListener('click', (e) => {
+            const code = document.getElementById('install-code').textContent;
+            navigator.clipboard?.writeText(code).then(() => {
+                e.target.textContent = 'Copied!';
+                setTimeout(() => { e.target.textContent = 'Copy'; }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>
